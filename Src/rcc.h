@@ -26,7 +26,9 @@ typedef struct {
 
 #define AHB1_BASE 0x40020000U
 #define RCC_BASE 0x40023800U
-#define RCC_AHB1ENR_ADR (AHB1_BASE + 0x30U)
+#define RCC_AHB1ENR_ADR (RCC_BASE + 0x30U)
 
 uint8_t get_gpioa_rcc_clock_status();
+void enable_gpioa_rcc_clock();
+
 #endif // RCC_H_
