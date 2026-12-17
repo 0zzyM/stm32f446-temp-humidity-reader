@@ -65,11 +65,11 @@ typedef struct {
 #define GPIO_BASE 0x40020000U
 #define GPIOA_BASE GPIO_BASE
 #define GPIOX_MODER_ADR GPIO_BASE
-#define GPIOx_AFRH_OFFSET 0x20U
+#define GPIOx_AFLH_OFFSET 0x20U
 
 #define GPIOA_IDR_BASE (GPIOA_BASE + 0x10U)
 #define GPIOA_ODR_BASE (GPIOA_BASE + 0x14U)
-#define GPIOA_AFLH_ADR (GPIOA_BASE + GPIOx_AFRH_OFFSET)
+#define GPIOA_AFLH_ADR (GPIOA_BASE + GPIOx_AFLH_OFFSET)
 
 char *get_gpioa_mode(void);
 void set_gpioa_mode_input();
