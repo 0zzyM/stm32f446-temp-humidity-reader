@@ -24,10 +24,7 @@ char *get_gpioa_mode(void) {
 void set_gpioa_mode_input() { gpioa_moder->moder0 = 0; }
 void set_gpioa_mode_output() { gpioa_moder->moder0 = 1; }
 
-void set_gpioa_mode_alternate_fn() {
-    gpioa_moder->moder0 = 0;
-    gpioa_moder->moder1 = 1;
-}
+void set_gpioa_mode_alternate_fn() { gpioa_moder->moder0 = 2; }
 
 void set_gpioa_alternate_fn_af1() { *gpioa_aflh |= (1 << 0); }
 
