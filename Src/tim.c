@@ -30,7 +30,6 @@ static void set_tim2_arr_to_max() { *tim2_arr = 0xFFFFU; }
 static void set_ccmr1_output() { *tim2_ccmr1 = (0U << 0); }
 static void set_ccmr1_input() { *tim2_ccmr1 = 1; }
 
-// The counter value has been captured in TIMx_CCR1 register
 static uint32_t get_counter_value_in_ccr1() {
     if ((*tim2_ccmr1) == 1) {
         return *tim2_ccr1;
@@ -80,4 +79,29 @@ void start_dht11() {
     enable_tim2_counter();
     wait_for_cc1if();
     disable_cc1();
+}
+
+void read_dht11_data() {
+
+    reset_counter();
+    set_ccmr1_input();
+    set_ccr1_value(0);
+    tim2_sr->cc1if = 0;
+    *tim2_egr = (1U << 0);
+    enable_cc1();
+
+    while (i < 42) {
+
+        *tim2_cnt = 0;
+        wait_for_cc1if();
+        if (i >= 2)
+            dht11_readings[i - 2] = *tim2_ccr1;
+        i++;
+    }
+
+    i = 0;
+    while (i < 40) {
+        printf("Capture time: %d\n", dht11_readings[i]);
+        i++;
+    }
 }

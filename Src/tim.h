@@ -32,4 +32,6 @@ typedef struct {
 } Timx_Sr;
 
 void start_dht11();
+void read_dht11_data();
+
 #endif // TIM_H_
