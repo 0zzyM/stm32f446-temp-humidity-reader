@@ -2,42 +2,82 @@
 #include "gpio.h"
 #include "rcc.h"
 #include <stdint.h>
+#include <stdio.h>
+
+uint32_t volatile timer_val = 0;
+uint32_t volatile prev_timer_val = 0;
+uint8_t i = 0;
+uint32_t volatile dht11_readings[40];
 
 static volatile uint16_t *tim2_cnt = (volatile uint16_t *)TIM2_CNT_ADR;
 static volatile uint16_t *tim2_psc = (volatile uint16_t *)TIM2_PSC_ADR;
-static volatile uint16_t *tim2_cr1 = (volatile uint16_t *)TIM2_CR1_ADR;
 static volatile uint16_t *tim2_arr = (volatile uint16_t *)TIM2_ARR_ADR;
-volatile Timx_Sr *tim2_sr = (volatile Timx_Sr *)TIM2_SR_ADR;
+static volatile uint32_t *tim2_ccr1 = (volatile uint32_t *)TIM2_CCR1_ADR;
+static volatile uint16_t *tim2_ccmr1 = (volatile uint16_t *)TIM2_CCMR1_ADR;
+static volatile uint16_t *tim2_egr = (volatile uint16_t *)TIM2_EGR_ADR;
+static volatile Timx_Sr *tim2_sr = (volatile Timx_Sr *)TIM2_SR_ADR;
+static volatile uint16_t *tim2_cr1 = (volatile uint16_t *)TIM2_CR1_ADR;
+static volatile uint16_t *tim2_ccer = (volatile uint16_t *)TIM2_CCER_ADR;
 
-void set_tim2_psc_value(uint16_t value) { *tim2_psc = value - 1; }
+static void reset_counter() { *tim2_cnt = 0; }
+static void set_tim2_prescaller(uint8_t psc_val) { *tim2_psc = psc_val - 1; }
 
-void reset_tim2_cnt() { *tim2_cnt = 0x00U; }
-void enable_tim2_cr1_counter() {
-    *tim2_cr1 = 0x01U; // Enable bit 0 only to activate CEN: Counter enable
+static void enable_tim2_counter() { *tim2_cr1 = (1U << 0); }
+static void disable_tim2_counter() { *tim2_cr1 = (0U << 0); }
+
+static void set_tim2_arr_to_max() { *tim2_arr = 0xFFFFU; }
+
+static void set_ccmr1_output() { *tim2_ccmr1 = (0U << 0); }
+static void set_ccmr1_input() { *tim2_ccmr1 = 1; }
+
+// The counter value has been captured in TIMx_CCR1 register
+static uint32_t get_counter_value_in_ccr1() {
+    if ((*tim2_ccmr1) == 1) {
+        return *tim2_ccr1;
+    } else {
+        return 0;
+        printf("Capture compare register mode is set to output, can't read "
+               "cc1 interrupt flag \n");
+    }
 }
 
-uint16_t get_tim2_cnt_value() { return *tim2_cnt; }
+static void wait_for_uif() {
+    while (!tim2_sr->uif)
+        ;
+}
+static void wait_for_cc1if() {
+    while (!tim2_sr->cc1if)
+        ;
+}
 
-void init_tim2(uint16_t psc_val) {
-    enable_tim2_rcc_clock();
-    set_tim2_psc_value(psc_val);
-    reset_tim2_cnt();
+static void enable_cc1() { *tim2_ccer = (1U << 0); }
+static void disable_cc1() { *tim2_ccer = (0U << 0); }
+
+// This decides what OC1 signal to send
+static void set_ocm1_high() { *tim2_ccmr1 = (001U << 4); }
+static void set_ocm1_low() { *tim2_ccmr1 = (010U << 4); }
+
+static void set_ccr1_value(uint32_t cc1_val) {
+
+    *tim2_ccr1 = cc1_val; // Only to be used on the output with DHT11
 }
 
 void start_dht11() {
 
     enable_gpioa_rcc_clock();
-    set_gpioa_mode_output();
-    init_tim2(15);
+    enable_tim2_rcc_clock();
 
-    *tim2_arr = 18001; // For start pulse  need to send low for min 18ms.
-    enable_tim2_cr1_counter();
-    set_gpioa_odr_low();
+    set_gpioa_mode_alternate_fn();
+    set_gpioa_alternate_fn_af1();
 
-    while (!(tim2_sr->uif))
-        ; // Wait until flag is raised
-
-    tim2_sr->uif = 0;
-    *tim2_arr = 0xFFFFU;
-    reset_tim2_cnt();
+    set_tim2_prescaller(16);
+    set_tim2_arr_to_max();
+    set_ccmr1_output();
+    set_ocm1_high();
+    set_ccr1_value(18000);
+    enable_cc1();
+    *tim2_egr = (1U << 0);
+    enable_tim2_counter();
+    wait_for_cc1if();
+    disable_cc1();
 }
