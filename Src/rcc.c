@@ -22,5 +22,8 @@ uint8_t get_tim2_rcc_clock_status() {
     return 0;
 }
 
-void enable_tim2_rcc_clock() { *rcc_apb1_enr |= 1; }
-void disable_tim2_rcc_clock() { *rcc_apb1_enr &= ~1; }
+void enable_tim2_rcc_clock() { *rcc_apb1_enr |= (1U << 0); }
+void disable_tim2_rcc_clock() { *rcc_apb1_enr &= ~(1U << 0); }
+
+void enable_tim3_rcc_clock() { *rcc_apb1_enr |= (1U << 1); }
+void disable_tim3_rcc_clock() { *rcc_apb1_enr &= ~(1U << 1); }
