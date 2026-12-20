@@ -33,5 +33,6 @@ typedef struct {
 
 void start_dht11();
 void read_dht11_data();
-
+void get_bits_from_dht11_readings();
+void get_temp_humidity_values();
 #endif // TIM_H_

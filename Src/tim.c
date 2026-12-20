@@ -1,11 +1,10 @@
 #include "tim.h"
 #include "gpio.h"
 #include "rcc.h"
+#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 
-uint32_t volatile timer_val = 0;
-uint32_t volatile prev_timer_val = 0;
 uint8_t i = 0;
 uint32_t volatile dht11_readings[40];
 
@@ -98,10 +97,54 @@ void read_dht11_data() {
             dht11_readings[i - 2] = *tim2_ccr1;
         i++;
     }
+}
+
+void get_bits_from_dht11_readings() {
 
     i = 0;
     while (i < 40) {
-        printf("Capture time: %d\n", dht11_readings[i]);
+        if (dht11_readings[i] >= 72 && dht11_readings[i] <= 86) {
+            dht11_readings[i] = 0;
+        }
+
+        else if (dht11_readings[i] >= 117 && dht11_readings[i] <= 132) {
+            dht11_readings[i] = 1;
+        }
+
+        else {
+            dht11_readings[i] = 2;
+        }
         i++;
     }
+}
+
+void get_temp_humidity_values() {
+
+    i = 0;
+    uint8_t volatile humidity_int = 0;
+    uint8_t volatile humidity_dec = 0;
+    uint8_t volatile temp_int = 0;
+    uint8_t volatile temp_dec = 0;
+
+    while (i <= 15) {
+        if (i < 8)
+            humidity_int += (uint8_t)pow(2, -1 * (i - 7)) * dht11_readings[i];
+        else
+            humidity_dec += (uint8_t)pow(2, i - 15) * dht11_readings[i];
+        i++;
+    }
+    while (i >= 16 && i < 32) {
+        if (i < 24)
+            temp_int += (uint8_t)pow(2, -1 * (i - 23)) * dht11_readings[i];
+        else
+            temp_dec += (uint8_t)pow(2, -1 * (i - 31)) * dht11_readings[i];
+        i++;
+    }
+
+    if (temp_dec >= 10) {
+        temp_int += temp_dec / 10;
+        temp_dec %= 10;
+    }
+    printf("Current humidity is: %d,%d \n", humidity_int, humidity_dec);
+    printf("Current temprature is: %d,%d \n", temp_int, temp_dec);
 }
