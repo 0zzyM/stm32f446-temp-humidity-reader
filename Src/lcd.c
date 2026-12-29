@@ -1,6 +1,7 @@
 #include "lcd.h"
 #include "gpio.h"
 #include "rcc.h"
+#include <math.h>
 #include <stdint.h>
 
 /*
@@ -17,14 +18,14 @@
   PA9 -> D4 , PA7 -> D5 , PA6 -> D6, PA5 -> D7
 */
 
-static uint8_t data_pin_registers[8] = {3, 5, 4, 10, 9, 7, 6, 5};
+static const volatile uint8_t data_pin_registers[8] = {3, 5, 4, 10, 9, 7, 6, 5};
 
 static void set_rs_instruction_mode() { set_gpioa_odr(4, 0); }
-static void set_rs_data_mode() { set_gpioa_moder(4, 1); };
+static void set_rs_data_mode() { set_gpioa_odr(4, 1); };
 static void set_e_high() { set_gpioa_odr(1, 1); }
 static void set_e_low() { set_gpioa_odr(1, 0); }
 
-static void init_data_pins(uint8_t data_pin_values[8]) {
+static void init_data_pins(volatile uint8_t data_pin_values[8]) {
 
     for (uint8_t pin = 0; pin <= 7; pin++) {
 
@@ -49,7 +50,18 @@ static void send_instruction_to_lcd(uint8_t data_pin_values[8]) {
         ;
 }
 
-static void send_data_to_lcd(uint8_t data_pin_values[8]) {
+static void send_data_to_lcd(uint8_t value) {
+    uint8_t data_pin_values[8];
+
+    for (volatile uint8_t j = 0; j <= 7; j++) {
+        uint8_t buffer = value;
+        buffer &= (1 << j);
+        if (buffer == (uint8_t)pow(2, j)) {
+            data_pin_values[j] = 1;
+        } else {
+            data_pin_values[j] = 0;
+        }
+    }
 
     set_e_low();
     set_rs_data_mode();
@@ -85,6 +97,12 @@ void clear_display() {
     set_all_lcd_moder_output();
     uint8_t clear_instruction[8] = {1, 0, 0, 0, 0, 0, 0, 0};
     uint8_t fn_set[8] = {0, 0, 0, 1, 1, 1, 0, 0};
-    send_instruction_to_lcd(fn_set);
+    uint8_t h_char[8] = {0, 0, 0, 1, 0, 0, 1, 0};
     send_instruction_to_lcd(clear_instruction);
+    send_instruction_to_lcd(fn_set);
+
+    send_data_to_lcd(CHAR_T);
+    send_data_to_lcd(CHAR_E);
+    send_data_to_lcd(CHAR_M);
+    send_data_to_lcd(CHAR_P);
 }
