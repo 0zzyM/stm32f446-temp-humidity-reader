@@ -1,6 +1,7 @@
 #include "lcd.h"
 #include "gpio.h"
 #include "rcc.h"
+#include <stdint.h>
 
 /*
   PINS CONNECTED SYMETRICALLY TO MAKE CABLING EASIER
@@ -15,6 +16,51 @@
   PB3 -> D0 , PB5 -> D1 , PB4 -> D2, PB10 -> 3
   PA9 -> D4 , PA7 -> D5 , PA6 -> D6, PA5 -> D7
 */
+
+static uint8_t data_pin_registers[8] = {3, 5, 4, 10, 9, 7, 6, 5};
+
+static void set_rs_instruction_mode() { set_gpioa_odr(4, 0); }
+static void set_rs_data_mode() { set_gpioa_moder(4, 1); };
+static void set_e_high() { set_gpioa_odr(1, 1); }
+static void set_e_low() { set_gpioa_odr(1, 0); }
+
+static void init_data_pins(uint8_t data_pin_values[8]) {
+
+    for (uint8_t pin = 0; pin <= 7; pin++) {
+
+        if (pin <= 3) {
+            set_gpiob_odr(data_pin_registers[pin], data_pin_values[pin]);
+        } else {
+            set_gpioa_odr(data_pin_registers[pin], data_pin_values[pin]);
+        }
+    }
+}
+
+static void send_instruction_to_lcd(uint8_t data_pin_values[8]) {
+
+    set_e_low();
+    set_rs_instruction_mode();
+    init_data_pins(data_pin_values);
+    set_e_high();
+    for (volatile uint32_t j = 0; j < 10000; j++)
+        ;
+    set_e_low();
+    for (volatile uint32_t j = 0; j < 10000; j++)
+        ;
+}
+
+static void send_data_to_lcd(uint8_t data_pin_values[8]) {
+
+    set_e_low();
+    set_rs_data_mode();
+    init_data_pins(data_pin_values);
+    set_e_high();
+    for (volatile uint32_t j = 0; j < 10000; j++)
+        ;
+    set_e_low();
+    for (volatile uint32_t j = 0; j < 10000; j++)
+        ;
+}
 
 void set_all_lcd_moder_output() {
     // TODO: This needs to be done by RCC later in the very beginning of the
@@ -37,40 +83,8 @@ void set_all_lcd_moder_output() {
 void clear_display() {
 
     set_all_lcd_moder_output();
-
-    set_gpioa_odr(4, 0);
-    set_gpioa_odr(1, 0);
-    set_gpiob_odr(3, 1);
-    set_gpiob_odr(5, 0);
-    set_gpiob_odr(4, 0);
-    set_gpiob_odr(10, 0);
-    set_gpioa_odr(9, 0);
-    set_gpioa_odr(7, 0);
-    set_gpioa_odr(6, 0);
-    set_gpioa_odr(5, 0);
-
-    set_gpioa_odr(1, 1);
-    for (volatile uint32_t j = 0; j < 10000; j++)
-        ;
-    set_gpioa_odr(1, 0);
-    for (volatile uint32_t j = 0; j < 10000; j++)
-        ;
-
-    set_gpioa_odr(4, 0);
-    set_gpioa_odr(1, 0);
-    set_gpiob_odr(3, 0);
-    set_gpiob_odr(5, 0);
-    set_gpiob_odr(4, 0);
-    set_gpiob_odr(10, 1);
-    set_gpioa_odr(9, 1);
-    set_gpioa_odr(7, 1);
-    set_gpioa_odr(6, 0);
-    set_gpioa_odr(5, 0);
-
-    set_gpioa_odr(1, 1);
-    for (volatile uint32_t j = 0; j < 10000; j++)
-        ;
-    set_gpioa_odr(1, 0);
-    for (volatile uint32_t j = 0; j < 10000; j++)
-        ;
+    uint8_t clear_instruction[8] = {1, 0, 0, 0, 0, 0, 0, 0};
+    uint8_t fn_set[8] = {0, 0, 0, 1, 1, 1, 0, 0};
+    send_instruction_to_lcd(fn_set);
+    send_instruction_to_lcd(clear_instruction);
 }
