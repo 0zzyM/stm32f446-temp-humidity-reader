@@ -92,17 +92,35 @@ void set_all_lcd_moder_output() {
     set_gpioa_moder(5, 1);
 }
 
+static void display_temp() {
+    send_data_to_lcd(CHAR_T);
+    send_data_to_lcd(CHAR_M);
+    send_data_to_lcd(CHAR_P);
+    send_data_to_lcd(CHAR_COLON);
+    send_data_to_lcd(CHAR_SPACE);
+
+    send_data_to_lcd(CHAR_1);
+}
+
+static void display_humidity() {
+    send_data_to_lcd(CHAR_H);
+    send_data_to_lcd(CHAR_U);
+    send_data_to_lcd(CHAR_M);
+    send_data_to_lcd(CHAR_COLON);
+    send_data_to_lcd(CHAR_SPACE);
+
+    send_data_to_lcd(CHAR_1);
+}
+
 void clear_display() {
 
     set_all_lcd_moder_output();
     uint8_t clear_instruction[8] = {1, 0, 0, 0, 0, 0, 0, 0};
     uint8_t fn_set[8] = {0, 0, 0, 1, 1, 1, 0, 0};
-    uint8_t h_char[8] = {0, 0, 0, 1, 0, 0, 1, 0};
+    uint8_t jump_second_row[8] = {0, 0, 0, 0, 0, 0, 1, 1};
     send_instruction_to_lcd(clear_instruction);
     send_instruction_to_lcd(fn_set);
-
-    send_data_to_lcd(CHAR_T);
-    send_data_to_lcd(CHAR_E);
-    send_data_to_lcd(CHAR_M);
-    send_data_to_lcd(CHAR_P);
+    display_temp();
+    send_instruction_to_lcd(jump_second_row);
+    display_humidity();
 }
