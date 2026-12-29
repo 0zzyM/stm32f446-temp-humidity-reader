@@ -62,13 +62,21 @@ typedef struct {
 } Gpiox_Idr;
 
 #define GPIO_BASE 0x40020000U
-#define GPIOA_BASE GPIO_BASE
-#define GPIOX_MODER_ADR GPIO_BASE
+
+#define GPIOx_IDR_OFFSET 0x10U
+#define GPIOx_ODR_OFFSET 0x14U
 #define GPIOx_AFLH_OFFSET 0x20U
 
-#define GPIOA_IDR_BASE (GPIOA_BASE + 0x10U)
-#define GPIOA_ODR_BASE (GPIOA_BASE + 0x14U)
+#define GPIOA_BASE GPIO_BASE
+#define GPIOA_MODER_ADR GPIO_BASE
+#define GPIOA_IDR_ADR (GPIOA_BASE + GPIOx_IDR_OFFSET)
+#define GPIOA_ODR_ADR (GPIOA_BASE + GPIOx_ODR_OFFSET)
 #define GPIOA_AFLH_ADR (GPIOA_BASE + GPIOx_AFLH_OFFSET)
+
+#define GPIOB_BASE 0x40020400
+#define GPIOB_MODER_ADR (GPIOB_BASE)
+#define GPIOB_IDR_ADR (GPIOB_BASE + GPIOx_IDR_OFFSET)
+#define GPIOB_ODR_ADR (GPIOB_BASE + GPIOx_ODR_OFFSET)
 
 char *get_gpioa_mode(void);
 void set_gpioa_mode_input();
@@ -79,5 +87,10 @@ void set_gpioa_odr_low();
 void set_gpioa_alternate_fn_af1();
 
 uint32_t get_gpioa_idr_value();
+
+void set_gpioa_moder(uint8_t pin, uint8_t value);
+void set_gpiob_moder(uint8_t pin, uint8_t value);
+void set_gpioa_odr(uint8_t pin, uint8_t value);
+void set_gpiob_odr(uint8_t pin, uint8_t value);
 
 #endif // GPIO_H_
