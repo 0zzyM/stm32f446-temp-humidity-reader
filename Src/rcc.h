@@ -28,8 +28,12 @@ typedef struct {
 #define RCC_BASE 0x40023800U
 #define RCC_AHB1ENR_ADR (RCC_BASE + 0x30U)
 #define RCC_APB1ENR_ADR (RCC_BASE + 0x40U)
+
 uint8_t get_gpioa_rcc_clock_status();
 uint8_t get_tim2_rcc_clock_status();
+void enable_gpiob_rcc_clock();
+void disable_gpiob_rcc_clock();
+
 void enable_gpioa_rcc_clock();
 void disable_gpioa_rcc_clock();
 void enable_tim2_rcc_clock();
